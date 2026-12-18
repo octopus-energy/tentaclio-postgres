@@ -20,6 +20,34 @@ test                          Run unit tests
 circleci                      Validate circleci configuration (needs circleci cli)
 ```
 
+## Experimental ADBC backend
+
+SQLAlchemy and psycopg 3 remain the default. To opt in to Arrow-based transfers, install
+`pip install "tentaclio-postgres[adbc]"` and select the backend when opening a database:
+
+```python
+import tentaclio
+
+with tentaclio.db("postgresql://localhost/mydb", backend="adbc") as client:
+    df = client.get_df("SELECT * FROM customers WHERE id = $1", params=(42,))
+    table = client.get_arrow("SELECT * FROM customers")
+    client.dump_arrow(table, "customers_copy")
+```
+
+The same URLs, Tentaclio credentials and `TENTACLIO__PG_APPLICATION_NAME` override apply.
+Use `backend="sqlalchemy"` or omit `backend` for the existing client.
+
+- `get_arrow`, `get_df` and `get_pl` load a complete result into memory. Use a query
+  compatible with PostgreSQL `COPY`. Install `polars` separately for Polars operations.
+- `dump_arrow`, `dump_df` and `dump_pl` append to an existing table. Use an unqualified
+  table name with compatible column names and types. Pandas indexes are not written.
+- `execute` and `query` accept positional `parameters=(...)` with PostgreSQL `$1`, `$2`
+  placeholders. `query` returns a list of tuples, not a SQLAlchemy result. Use it for
+  commands such as `SHOW` that cannot run inside `COPY`.
+- Statements run in autocommit mode. SQLAlchemy schema helpers, SQLAlchemy connection
+  options and raw CSV methods are not part of this backend. CSV streams opened through
+  `tentaclio.open` continue to use psycopg.
+
 ## Migrating from `tentaclio-postgres<1.0.0` to `tentaclio-postgres>=1.0.0` (psycopg 2 to psycopg 3)
 
 `tentaclio-postgres>=1.0.0` requires SQLAlchemy 2.1 or later and uses psycopg 3 instead of

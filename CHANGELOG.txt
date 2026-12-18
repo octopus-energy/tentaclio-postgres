@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ## [1.0.0] - 2026-12-19
+### Added
+  - Experimental `backend="adbc"` for PostgreSQL queries and Arrow, pandas and Polars
+    transfers, available with the `adbc` extra. SQLAlchemy remains the default.
 ### Changed
   - Require `sqlalchemy>=2.1` and switch the default PostgreSQL driver from psycopg2 to
     psycopg 3. Existing `postgresql://` URLs do not need to change.

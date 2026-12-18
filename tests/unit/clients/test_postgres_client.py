@@ -1,6 +1,29 @@
+import sys
+
 import pytest
+import tentaclio
 
 from tentaclio_postgres.clients import postgres_client
+
+
+@pytest.mark.parametrize("options", [{}, {"backend": "sqlalchemy"}])
+def test_sqlalchemy_backend(options):
+    client = tentaclio.db("postgresql://localhost/db", **options)
+    assert isinstance(client, postgres_client.PostgresClient)
+
+
+def test_unknown_backend():
+    with pytest.raises(ValueError, match="Unsupported PostgreSQL backend"):
+        tentaclio.db("postgresql://localhost/db", backend="unknown")
+
+
+def test_missing_adbc_extra(monkeypatch):
+    monkeypatch.delitem(
+        sys.modules, "tentaclio_postgres.clients.postgres_adbc_client", raising=False
+    )
+    monkeypatch.setitem(sys.modules, "adbc_driver_postgresql", None)
+    with pytest.raises(ModuleNotFoundError, match=r"tentaclio-postgres\[adbc\]"):
+        tentaclio.db("postgresql://localhost/db", backend="adbc")
 
 
 class TestPostgresClient:
