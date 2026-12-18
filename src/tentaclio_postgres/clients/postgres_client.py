@@ -1,10 +1,8 @@
-"""Postgres query client.
-Adds the convinience methods for loading csv data using copy_expert,
-which is more performant than using sql alchemy functions.
-"""
+"""Postgres query client with bulk CSV transfers using PostgreSQL COPY."""
 
 import io
 import os
+from contextlib import closing
 from typing import Sequence
 
 import pandas as pd
@@ -33,7 +31,6 @@ class PostgresClient(sqla_client.SQLAlchemyClient):
             # overrides the value that might be set in the tentaclio file
             self.url_query["application_name"] = application_name
 
-    # Postgres Copy Expert methods:
     @decorators.check_conn
     def get_df_unsafe(self, sql_query: str, params: None = None, **kwargs) -> pd.DataFrame:
         """Run a raw SQL query and return a data frame using COPY.
@@ -47,9 +44,12 @@ class PostgresClient(sqla_client.SQLAlchemyClient):
                 "Support for `params` is not implemented; please provide a pre-formatted query."
             )
         copy_sql = f"COPY ({sql_query.rstrip(';')}) TO STDOUT WITH CSV HEADER"
-        buffer = io.StringIO()
-        raw_conn = self._get_raw_conn()
-        raw_conn.cursor().copy_expert(copy_sql, buffer)
+        buffer = io.BytesIO()
+        with closing(self._get_raw_conn()) as raw_conn, raw_conn.cursor() as cursor:
+            kwargs.setdefault("encoding", cursor.connection.info.encoding)
+            with cursor.copy(copy_sql) as copy:
+                for block in copy:
+                    buffer.write(block)
         buffer.seek(0)
         df = pd.read_csv(buffer, **kwargs)
         return df
@@ -60,16 +60,16 @@ class PostgresClient(sqla_client.SQLAlchemyClient):
         buff = io.StringIO()
         df.to_csv(buff, index=False)
         buff.seek(0)
-        self._copy_expert_csv(buff, df.columns, dest_table)
+        self._copy_csv(buff, df.columns, dest_table)
 
     @decorators.check_conn
     def dump_csv(
         self, csv_reader: protocols.Reader, columns: Sequence[str], dest_table: str
     ) -> None:
         """Dump a csv reader into the database."""
-        self._copy_expert_csv(csv_reader, columns, dest_table)
+        self._copy_csv(csv_reader, columns, dest_table)
 
-    def _copy_expert_csv(
+    def _copy_csv(
         self, csv_reader: protocols.Reader, columns: Sequence[str], dest_table: str
     ) -> None:
         """Dump a csv reader into the given table."""
@@ -79,9 +79,13 @@ class PostgresClient(sqla_client.SQLAlchemyClient):
                         NULL AS 'NULL';"""
         raw_conn = self._get_raw_conn()
         try:
-            raw_conn.cursor().copy_expert(sql_query, csv_reader)
+            with raw_conn.cursor() as cursor, cursor.copy(sql_query) as copy:
+                while block := csv_reader.read(io.DEFAULT_BUFFER_SIZE):
+                    copy.write(block)
         except Exception:
             raw_conn.rollback()
             raise
         else:
             raw_conn.commit()
+        finally:
+            raw_conn.close()
