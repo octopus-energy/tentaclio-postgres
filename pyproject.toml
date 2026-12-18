@@ -30,6 +30,12 @@ dependencies = [
     "pandas<3",
 ]
 
+[project.optional-dependencies]
+adbc = [
+    "adbc-driver-postgresql>=1.13.0",
+    "pyarrow>=26.0.1",
+]
+
 [dependency-groups]
 dev = [
     "polars",
