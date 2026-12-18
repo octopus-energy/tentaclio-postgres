@@ -10,10 +10,10 @@ executors:
   standard:
     parameters:
       python-version:
-        default: &default-python "3.13.17"
+        default: &default-python "3.13.18"
         type: string
       sha256-digest:
-        default: &default-sha256-digest "sha256:2b43e59737792e1d77c4dfb413525e5476b7b04954f9f73652032ee3af5a3d43"  # cimg/python:3.13.17
+        default: &default-sha256-digest "sha256:9f006263378fea9e9aca04cbcc05f343ccf589a53127e07ad40fb55e50144329"  # cimg/python:3.13.18
         type: string
     docker:
       - image: cimg/python:<< parameters.python-version >>@<< parameters.sha256-digest >>
@@ -30,7 +30,7 @@ executors:
       - image: cimg/python:<< parameters.python-version >>@<< parameters.sha256-digest >>
         environment:
           TENTACLIO__CONN__POSTGRES_TEST: postgresql://:@localhost:5432/tentaclio-db
-      - image: cimg/postgres:18.6@sha256:d4c42df0416f6fb66db64b1f4694d08cf25eb5c387ace62fa47eda1b7a538242
+      - image: cimg/postgres:19.0@sha256:3150ec80f406018f9e2696d8f5abd082991c798296b72186068e4b7a42a50605
         environment:
           # CircleCI img run under `circleci` user
           POSTGRES_USER: circleci
@@ -154,36 +154,36 @@ workflows:
               only: /.*/
       - unit:
           name: unit-3.11
-          python-version: &python311 "3.11.17"
-          sha256-digest: &sha256-python311 "sha256:5ce8a1b7b8a325beb7a8041d5573d27f5bdc292d0ff5bf48c49a8cc5d9dd5bdd"  # cimg/python:3.11.17
+          python-version: &python311 "3.11.18"
+          sha256-digest: &sha256-python311 "sha256:e4f32f2fd61277f7f7856dfeb92c9a266cfba10acdc7e83931b812a3c4a8c454"  # cimg/python:3.11.18
           filters:
             tags:
               only: /.*/
       - unit:
           name: unit-3.12
-          python-version: &python312 "3.12.15"
-          sha256-digest: &sha256-python312 "sha256:e2a7e6b86e8262f313fd4832c68a61bf60084403d87009dac12d342efbfffb61"  # cimg/python:3.12.15
+          python-version: &python312 "3.12.16"
+          sha256-digest: &sha256-python312 "sha256:a78dfb790fe48e58b792c6499495de0630d33edb377a92840e726d40320a33ea"  # cimg/python:3.12.16
           filters:
             tags:
               only: /.*/
       - unit:
           name: unit-3.13
-          python-version: &python313 "3.13.17"
-          sha256-digest: &sha256-python313 "sha256:2b43e59737792e1d77c4dfb413525e5476b7b04954f9f73652032ee3af5a3d43"  # cimg/python:3.13.17
+          python-version: &python313 "3.13.18"
+          sha256-digest: &sha256-python313 "sha256:9f006263378fea9e9aca04cbcc05f343ccf589a53127e07ad40fb55e50144329"  # cimg/python:3.13.18
           filters:
             tags:
               only: /.*/
       - unit:
           name: unit-3.14
-          python-version: &python314 "3.14.9"
-          sha256-digest: &sha256-python314 "sha256:55b4b277ea43a3cecad39964aaa20fc3af93a5a5d4b371fc63aae0860a618bcd"  # cimg/python:3.14.9
+          python-version: &python314 "3.14.11"
+          sha256-digest: &sha256-python314 "sha256:88698c62bb8ba5446fa7b317d1a5fd25b2695bfd207266fa42c6f6e228547081"  # cimg/python:3.14.11
           filters:
             tags:
               only: /.*/
       - unit:
           name: unit-3.15
-          python-version: &python315 "3.15.1"
-          sha256-digest: &sha256-python315 "sha256:cce73515b1ef05ddbb6dc34b562d59bb0a13de10db12baf31ffe7c1388973d39"  # cimg/python:3.15.1
+          python-version: &python315 "3.15.3"
+          sha256-digest: &sha256-python315 "sha256:38d547050b6093e141f17658b918639618a5cf9c9131a83e9eccb91aa1ddbd3a"  # cimg/python:3.15.3
           filters:
             tags:
               only: /.*/
