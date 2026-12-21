@@ -6,19 +6,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-19
+## [1.0.0] - 2026-12-21
+### Added
+  - Experimental `backend="adbc"` for PostgreSQL queries using Arrow transfers. Available with the
+  `adbc` extra. SQLAlchemy remains the default.
 ### Changed
-  - Require `sqlalchemy>=2.1` and switch the default PostgreSQL driver from psycopg2 to
-    psycopg 3. Existing `postgresql://` URLs do not need to change.
+  - Require `sqlalchemy>=2.1` and switch the default PostgreSQL driver from psycopg2 to psycopg 3.
+    Existing `postgresql://` URLs supplied to `tentaclio-postgres` do not need to change;
+    `tentaclio-postgres>=1.0.0` will use psycopg 3 as the default PostgreSQL connection backend.
   - Migrate `get_df_unsafe()`, `dump_df()` and `dump_csv()` to psycopg 3's `COPY` API.
 ### Breaking changes
-  - Psycopg 3 binds parameters on the server by default. In `query()` and `execute()`,
-    replace `IN :ids` with `= ANY(:ids)` and pass a list instead of a tuple. Use explicit
-    casts where PostgreSQL cannot infer a parameter's type, e.g. `CAST(:x AS integer) IS NULL`.
+  - Psycopg 3 binds parameters on the server by default instead of on the client. In `query()` and
+    `execute()`, replace `IN :ids` with `= ANY(:ids)` and pass a list instead of a tuple. Use
+    explicit casts where PostgreSQL cannot infer a parameter's type, e.g.
+    `CAST(:x AS integer) IS NULL`.
   - Use `set_config()` instead of parameterised `SET` commands and execute parameterised
-    statements separately. See the [psycopg 3 migration guide](https://www.psycopg.org/psycopg3/docs/basic/from_pg2.html).
-  - Use `sqlstate` instead of `pgcode` on PostgreSQL driver exceptions
-    (e.g. `exc.orig.sqlstate` for errors wrapped by SQLAlchemy).
+    statements separately. See the
+    [psycopg 3 migration guide](https://www.psycopg.org/psycopg3/docs/basic/from_pg2.html).
+  - Use `sqlstate` instead of `pgcode` on PostgreSQL driver exceptions (e.g. `exc.orig.sqlstate`
+    for errors wrapped by SQLAlchemy).
 
 ## [0.2.1] - 2026-10-26
 ### Changed

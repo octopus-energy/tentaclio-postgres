@@ -48,7 +48,7 @@ unit: ## Run unit tests
 	uv run pytest tests/unit
 
 functional:
-	uv run pytest tests/functional/postgres
+	uv run --extra adbc pytest tests/functional/postgres
 
 
 # Release
